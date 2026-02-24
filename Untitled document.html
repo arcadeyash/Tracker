@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batchmates Task Queue</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h2 { margin-top: 30px; }
+    button { margin: 5px; padding: 10px; }
+    ul { list-style: none; padding-left: 0; }
+    li { padding: 5px 0; }
+</style>
+</head>
+<body>
+<h1>Batchmates Task Queue</h1>
+
+
+<h2>Floor Cleaning</h2>
+<button onclick="assignTask('floor_cleaning')">Assign Floor Cleaning</button>
+<ul id="floor_cleaning_queue"></ul>
+
+
+<h2>Vegetable Task</h2>
+<button onclick="assignTask('vegetable')">Assign Vegetable Task</button>
+<ul id="vegetable_queue"></ul>
+
+
+<script>
+// Updated batchmates
+let batchmates = ["Yash", "Sushrut", "Abhilesh", "Abhishek", "Tulsi", "Aarohi"];
+
+
+// Load queues from localStorage or initialize
+let queues = JSON.parse(localStorage.getItem("queues")) || {
+    floor_cleaning: [...batchmates],
+    vegetable: [...batchmates]
+};
+
+
+// Save queues to localStorage
+function saveQueues() {
+    localStorage.setItem("queues", JSON.stringify(queues));
+    renderQueues();
+}
+
+
+// Render queues in HTML
+function renderQueues() {
+    document.getElementById("floor_cleaning_queue").innerHTML = queues.floor_cleaning.map((p,i)=>`${i+1}. ${p}`).join('<br>');
+    document.getElementById("vegetable_queue").innerHTML = queues.vegetable.map((p,i)=>`${i+1}. ${p}`).join('<br>');
+}
+
+
+// Assign task
+function assignTask(task) {
+    if (queues[task].length === 0) {
+        alert("No one in the queue!");
+        return;
+    }
+    let person = queues[task].shift();
+    let skipped = confirm(`${person} is assigned to ${task}. Did they skip? Click OK if yes, Cancel if no.`);
+    
+    // Add back to queue
+    queues[task].push(person);
+    if (skipped) {
+        queues[task].push(person); // extra entry for skipping
+    }
+    saveQueues();
+}
+
+
+// Initial render
+renderQueues();
+</script>
+</body>
+</html>
